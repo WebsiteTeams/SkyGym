@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   CalendarDays,
@@ -63,6 +63,11 @@ const groups: { title: string; items: NavItem[] }[] = [
 const allItems = groups.flatMap((g) => g.items);
 
 type Counts = { enquiries: number; bookings: number };
+
+/** Reads the current time, which cannot be prerendered, so it must stay inside <Suspense>. */
+function Today() {
+  return new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+}
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -227,8 +232,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
     </nav>
   );
 
-  const today = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
-
   return (
     <SessionCtx.Provider value={user}>
       <div className="lg:pl-[17rem]">
@@ -273,7 +276,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </button>
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-base font-bold text-navy sm:text-lg">{current?.label ?? "Admin"}</p>
-            <p className="hidden text-xs text-muted sm:block">{today}</p>
+            <p className="hidden text-xs text-muted sm:block">
+              <Suspense fallback={" "}>
+                <Today />
+              </Suspense>
+            </p>
           </div>
           <a
             href="/"
