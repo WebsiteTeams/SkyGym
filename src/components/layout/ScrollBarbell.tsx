@@ -18,7 +18,10 @@ export function ScrollBarbell({ progress, visible, className }: { progress: Moti
           className="absolute flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#0b1020] shadow-[0_6px_14px_-4px_rgba(32,72,245,0.55)] ring-1 ring-white/80"
           style={{ left, x }}
         >
-          <Runner className="h-[30px] w-[22px]" />
+          {/* The runner is drawn heading down, so a quarter turn points it left to right along the line. */}
+          <span className="flex -rotate-90">
+            <Runner className="h-[30px] w-[22px]" />
+          </span>
         </motion.span>
       </div>
     </div>
